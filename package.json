@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently -n next,socket -c blue,green \"next dev\" \"bun run --watch server/socket.server.ts\"",
+    "dev": "bun run --watch server.ts",
     "build": "next build",
     "start": "concurrently \"next start\" \"bun run server/socket.server.ts\"",
     "lint": "eslint"

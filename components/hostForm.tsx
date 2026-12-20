@@ -5,6 +5,9 @@ import generatePrompt from "@/utils/generatePrompt";
 import { useState } from "react";
 import { verifyTestJson } from "@/libs/test.lib";
 import IHostFormData from "@/interfaces/hostFormData.interface";
+import { Asap_Condensed } from "next/font/google";
+import { createLobby, socket } from "@/libs/socket.lib";
+import { name } from "next/dist/server/ci-info";
 
 interface IHostMenuProps {
   values: IHostFormData;
@@ -17,6 +20,30 @@ interface IHostMenuProps {
 export default function HostForm({ values, onChange }: IHostMenuProps) {
   const [hasTest, setHasTest] = useState<boolean>(false);
 
+  const [nameError, setNameError] = useState<boolean>(false);
+  const [testError, setTestError] = useState<boolean>(false);
+
+  const handleCreateLobby = () => {
+    console.log("handleCreateLobby");
+
+    console.log(values.name);
+
+    if (values.name.length === 0 || values.name === null) {
+      setNameError(true);
+      return;
+    }
+
+    if (values.test.length === 0) {
+      setTestError(true);
+      return;
+    }
+
+    createLobby({
+      test: values.test,
+      username: values.name,
+    });
+  };
+
   return (
     <div className="flex w-full">
       {/* form */}
@@ -25,11 +52,15 @@ export default function HostForm({ values, onChange }: IHostMenuProps) {
         <div className="flex flex-col gap-2">
           <div>Username</div>
           <input
-            className="flex w-full h-full border rounded-[10px] pl-5 p-2 text-lg border-gray-600"
+            className="flex w-full h-full border rounded-[10px] pl-5 p-2 text-lg"
+            style={{
+              borderColor: nameError ? "#fb2c36" : "#4a5565",
+            }}
             type="text"
             value={values.name}
             onChange={(e) => {
               onChange("name", e.target.value);
+              setNameError(false);
               if (e.target.value.length !== 0) {
                 localStorage.setItem("name", e.target.value);
               } else {
@@ -48,7 +79,7 @@ export default function HostForm({ values, onChange }: IHostMenuProps) {
             <div className="flex flex-col gap-2 w-full">
               <div>Test Quantity</div>
               <input
-                className="w-full border border-gray-600 pl-5 p-2 text-lg rounded-[10px]"
+                className="w-full border pl-5 p-2 text-lg rounded-[10px]"
                 type="number"
                 min={1}
                 max={50}
@@ -127,7 +158,11 @@ export default function HostForm({ values, onChange }: IHostMenuProps) {
             <input
               className="flex w-full h-full border rounded-[10px] pl-5 p-2 text-lg border-gray-600 border-green-"
               style={{
-                borderColor: hasTest ? "#00c950" : "#4a5565",
+                borderColor: hasTest
+                  ? "#00c950"
+                  : testError
+                    ? "#fb2c36"
+                    : "#4a5565",
               }}
               type="text"
               value={values.testCode}
@@ -139,6 +174,7 @@ export default function HostForm({ values, onChange }: IHostMenuProps) {
                   onChange("testCode", _testCode);
                   onChange("test", result.test);
                   setHasTest(true);
+                  setTestError(false);
                   console.log(result.test);
                 }
               }}
@@ -148,7 +184,10 @@ export default function HostForm({ values, onChange }: IHostMenuProps) {
         </div>
 
         {/* create lobby button */}
-        <button className="flex justify-center items-center w-full h-full text-gray-800 bg-white hover:bg-gray-500 hover:text-white text-2xl rounded-[10px] py-2">
+        <button
+          className="flex justify-center items-center w-full h-full text-gray-800 bg-white hover:bg-gray-500 hover:text-white text-2xl rounded-[10px] py-2"
+          onClick={handleCreateLobby}
+        >
           Create Lobby
         </button>
       </div>

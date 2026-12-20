@@ -7,9 +7,10 @@ import HostForm from "./hostForm";
 import IHostFormData from "@/interfaces/hostFormData.interface";
 import IJoinFormData from "@/interfaces/joinFormData.interface";
 import JoinForm from "./joinForm";
+import { connectSocket, socket } from "@/libs/socket.lib";
 
 export default function Menu() {
-  const [mode, setMode] = useState<"host" | "join">("join");
+  const [mode, setMode] = useState<"host" | "join">("host");
   const [formValues, setFormValues] = useState<IHostFormData & IJoinFormData>({
     name: "",
     testQuantity: 10,
@@ -20,15 +21,17 @@ export default function Menu() {
   });
 
   useEffect(() => {
-    const localStorageName = localStorage.getItem("name");
+    // load name from session
+    const sessionName = localStorage.getItem("name");
     setFormValues((prev) => {
-      prev.name = localStorageName || "";
+      prev.name = sessionName || "";
       return JSON.parse(JSON.stringify(prev));
     });
 
-    const localLang = localStorage.getItem("lang");
+    // load lang from session
+    const sessionLang = localStorage.getItem("lang");
     setFormValues((prev) => {
-      prev.lang = (localLang as TLang) || "english A2";
+      prev.lang = (sessionLang as TLang) || "english A2";
       return JSON.parse(JSON.stringify(prev));
     });
   }, []);
