@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -n next,socket -c blue,green \"next dev\" \"bun run --watch server/socket.server.ts\"",
     "build": "next build",
-    "start": "next start",
+    "start": "concurrently \"next start\" \"bun run server/socket.server.ts\"",
     "lint": "eslint"
   },
   "dependencies": {
@@ -14,6 +14,8 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
@@ -23,6 +25,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "concurrently": "^10.1.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
